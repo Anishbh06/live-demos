@@ -1,0 +1,44 @@
+name: CI
+on: [push, workflow_dispatch]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create databases
+        run: |
+          for d in social docintel tasks; do
+            PGPASSWORD=postgres psql -h localhost -U postgres -c "create database $d"
+          done
+      - name: Build image
+        run: docker build -t live-demos .
+      - name: Start container
+        run: |
+          docker run -d --name demo --network host -e PORT=10000 -e PGSSLMODE=disable \
+            -e NEON_BASE=postgresql://postgres:postgres@localhost:5432 -e GEMINI_API_KEY=unset live-demos
+          for i in $(seq 1 60); do
+            curl -fs localhost:10000/health && break
+            sleep 3
+          done
+          docker logs demo | tail -20
+      - name: Check every app
+        run: |
+          set -e
+          curl -fs localhost:10000/ | grep -q "live"
+          for p in social documents tasks; do
+            curl -fs -o /dev/null localhost:10000/$p/docs && echo "$p docs ok"
+          done
+          curl -fs -X POST localhost:10000/social/users/ -H 'content-type: application/json' \
+            -d '{"email":"ci@gmail.com","password":"correct-horse-battery"}' || (docker logs demo | tail -40; exit 1)
+      - name: Logs on failure
+        if: failure()
+        run: docker logs demo | tail -80

@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anish B H - live backend demos</title>
+<style>
+  body{font:16px/1.6 system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 16px;color:#222}
+  h1{font-size:1.4rem} a{color:#0b5cad} li{margin:14px 0} small{color:#666}
+</style>
+<h1>Backend projects, running live</h1>
+<p>Three Python APIs on one small server. Each link opens its Swagger page, where you can register a user and try the endpoints.</p>
+<ul>
+  <li><a href="/social/docs">Social media API</a><br><small>FastAPI, PostgreSQL, JWT auth, posts with ownership rules. <a href="https://github.com/Anishbh06/fastapi-social-backend">Code</a></small></li>
+  <li><a href="/documents/docs">Document intelligence API</a><br><small>Upload a PDF, ask questions about it. pgvector search with Gemini. <a href="https://github.com/Anishbh06/document-intelligence-api">Code</a></small></li>
+  <li><a href="/tasks/docs">Task and notification engine</a><br><small>Submit a job and follow its progress over a WebSocket. <a href="https://github.com/Anishbh06/distributed-task-notification-engine">Code</a></small></li>
+</ul>
+<p><small>Free hosting: the first request after a long idle gap can be slow. The demos use a small shared database, so please don't upload anything private.</small></p>

@@ -1,0 +1,37 @@
+worker_processes 1;
+pid /tmp/nginx.pid;
+events { worker_connections 256; }
+http {
+  access_log off;
+  error_log /dev/stderr warn;
+  client_max_body_size 20m;
+  map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+  server {
+    listen ${PORT};
+
+    location = / { root /srv; try_files /index.html =404; }
+    location = /health { return 200 'ok'; }
+
+    location /social/ {
+      proxy_pass http://127.0.0.1:8001/;
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-Proto https;
+    }
+    location /documents/ {
+      proxy_pass http://127.0.0.1:8002/;
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-Proto https;
+      proxy_read_timeout 120s;
+    }
+    location /tasks/ {
+      proxy_pass http://127.0.0.1:8003/;
+      proxy_http_version 1.1;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection $connection_upgrade;
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-Proto https;
+      proxy_read_timeout 3600s;
+    }
+  }
+}
