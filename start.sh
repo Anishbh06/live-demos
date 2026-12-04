@@ -5,6 +5,10 @@ set -e
 export PORT="${PORT:-10000}"
 export PGSSLMODE="${PGSSLMODE:-require}"   # libpq and asyncpg both read this, so the URLs need no query string
 
+# Accept either the bare server or a full connection string: keep scheme, credentials and host only.
+NEON_BASE="$(printf '%s' "$NEON_BASE" | sed -E 's#^(postgres(ql)?://[^/?]+).*##')"
+NEON_BASE="postgresql://${NEON_BASE#*://}"
+
 SECRET="${APP_SECRET:-$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')}"
 
 # 1. social backend (sync psycopg2)
