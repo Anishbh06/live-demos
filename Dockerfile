@@ -4,6 +4,11 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends nginx git gettext-base \
     && rm -rf /var/lib/apt/lists/*
 
+# These three files change whenever a project gets a new commit, so Docker re-clones then.
+ADD https://api.github.com/repos/Anishbh06/fastapi-social-backend/git/refs/heads/main /tmp/v-social
+ADD https://api.github.com/repos/Anishbh06/document-intelligence-api/git/refs/heads/main /tmp/v-documents
+ADD https://api.github.com/repos/Anishbh06/distributed-task-notification-engine/git/refs/heads/main /tmp/v-tasks
+
 # Each project gets its own virtualenv because their pinned versions differ.
 RUN set -e; \
     for p in fastapi-social-backend:social document-intelligence-api:documents distributed-task-notification-engine:tasks; do \
