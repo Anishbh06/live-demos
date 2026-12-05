@@ -5,160 +5,172 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Social media API - live app</title>
 <style>
-  :root{--bg:#0f1318;--card:#171d25;--line:#273140;--text:#e6ebf1;--mute:#93a0b1;--acc:#5aa9ff;--ok:#4cc38a;--bad:#ff7a7a}
+  :root{--bg:#f3f5f9;--card:#fff;--line:#e4e8f0;--text:#0f1419;--mute:#657287;--acc:#1d8cf8;--acc2:#7c5cff;--bad:#e0245e;--ok:#12a46b}
   *{box-sizing:border-box}
-  body{background-image:radial-gradient(900px 380px at 50% -120px,rgba(90,169,255,.14),transparent 70%);background-repeat:no-repeat}
-  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
-  main{max-width:760px;margin:0 auto;padding:28px 18px 64px}
-  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-  h1{font-size:1.4rem;margin:0}
-  header a{color:var(--acc);text-decoration:none;font-size:.9rem;margin-left:14px}
-  .card{box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 6px 18px rgba(0,0,0,.25);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
-  .mute{color:var(--mute);font-size:.88rem}
-  input,textarea,button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#0f1318;color:var(--text);padding:8px 12px}
-  input,textarea{width:100%;margin:0 0 10px}
-  textarea{min-height:70px;resize:vertical}
-  button:hover:not(:disabled){filter:brightness(1.1)}
-  input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
-  button{background:var(--acc);color:#07121f;border:0;font-weight:600;cursor:pointer}
-  button.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
-  button.del{background:transparent;border:1px solid var(--bad);color:var(--bad);font-weight:500}
-  button:disabled{opacity:.5;cursor:default}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .tabs button{background:transparent;border:1px solid var(--line);color:var(--mute)}
-  .tabs button.on{background:var(--acc);color:#07121f;border-color:var(--acc)}
-  .post h3{margin:0 0 2px;font-size:1.05rem}
-  .post p{margin:4px 0 10px;white-space:pre-wrap}
-  .badge{font-size:.75rem;border:1px solid var(--ok);color:var(--ok);border-radius:99px;padding:1px 8px;margin-left:8px}
-  header{padding:4px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
-  header h1{display:flex;align-items:center;gap:10px;font-size:1.35rem;letter-spacing:-.01em}
-  header h1:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
-  header a{border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin-left:8px;color:var(--mute);transition:.15s}
-  header a:hover{color:var(--text);border-color:var(--acc)}
-  .lead{font-size:1.02rem;color:var(--mute);max-width:60ch;margin:0 0 16px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
-  .chips span{font-size:.78rem;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 11px}
-  .card{transition:border-color .15s,transform .15s}
-  .card:hover{border-color:#34455a}
-  .who{display:inline-flex;align-items:center;gap:10px}
-  .av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#07121f;background:linear-gradient(135deg,#5aa9ff,#4cc38a);flex:none}
-  button:not(:disabled):active{transform:translateY(1px)}
-  .post .head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
-  .post .head h3{margin:0}
-  .post.mine{border-left:3px solid var(--ok)}
-  .empty{text-align:center;padding:34px 10px;border:1px dashed var(--line);border-radius:12px}
-  #msg{min-height:1.5em;font-size:.9rem;margin:0 0 12px}
-  #msg.err{color:var(--bad)} #msg.ok{color:var(--ok)}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+  .top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .top div{max-width:640px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+  .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+  .top a{color:var(--mute);text-decoration:none;font-size:.85rem;margin-left:14px}
+  .top a:hover{color:var(--acc)}
+  main{max-width:640px;margin:0 auto;padding:18px 16px 80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+  .hero{text-align:center;padding:28px 18px}
+  .hero h1{margin:0 0 6px;font-size:1.5rem}
+  .hero p{margin:0 0 16px;color:var(--mute)}
+  .mute{color:var(--mute);font-size:.85rem}
+  input,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd;color:var(--text);outline:none;margin:0 0 8px}
+  input:focus,textarea:focus{border-color:var(--acc);background:#fff}
+  textarea{resize:none;min-height:64px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:99px;padding:8px 18px;font-weight:700;background:var(--acc);color:#fff}
+  button:hover{filter:brightness(1.07)} button:disabled{opacity:.5}
+  button.ghost{background:transparent;color:var(--mute);font-weight:600;padding:6px 10px}
+  button.ghost:hover{background:#eef2f8;color:var(--text);filter:none}
+  button.danger:hover{background:#fde8ef;color:var(--bad)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .sp{flex:1}
+  .av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+  .compose{display:flex;gap:12px}
+  .compose .f{flex:1;min-width:0}
+  .tabs{display:flex;border-bottom:1px solid var(--line);margin:6px 0 14px}
+  .tabs button{flex:1;background:none;color:var(--mute);border-radius:0;padding:12px;border-bottom:3px solid transparent;font-weight:600}
+  .tabs button.on{color:var(--text);border-bottom-color:var(--acc);font-weight:800}
+  .post{display:flex;gap:12px}
+  .post .b{flex:1;min-width:0}
+  .post h3{margin:0;font-size:1rem}
+  .post p{margin:4px 0 8px;white-space:pre-wrap;word-wrap:break-word}
+  .meta{color:var(--mute);font-size:.82rem}
+  .tag{font-size:.7rem;background:#e6f7ef;color:var(--ok);border-radius:99px;padding:1px 8px;margin-left:6px;font-weight:700}
+  .acts{display:flex;gap:2px;margin-left:-10px}
+  .lock{color:var(--mute);font-size:.78rem;margin-left:auto;align-self:center}
+  .empty{text-align:center;color:var(--mute);padding:36px 10px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#0f1419;color:#fff;border-radius:12px;padding:10px 16px;font-size:.88rem;max-width:90vw;z-index:9;pointer-events:none}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+  #toast.err{background:var(--bad)}
 </style>
 </head>
 <body>
+<div class="top"><div>
+  <span class="brand"><span class="logo"></span>Social API</span>
+  <span><a href="/social/docs">Swagger</a><a href="https://github.com/Anishbh06/fastapi-social-backend">Code</a><a href="/">All projects</a></span>
+</div></div>
 <main>
-  <header>
-    <h1>Social media API</h1>
-    <div><a href="/social/docs">Swagger UI</a><a href="https://github.com/Anishbh06/fastapi-social-backend">Code</a><a href="/">All projects</a></div>
-  </header>
-  <p class="lead">Sign in, publish, and try to edit someone else's post. The server refuses it, not this page.</p>
-  <div class="chips"><span>FastAPI</span><span>PostgreSQL</span><span>JWT auth</span><span>ownership rules</span></div>
-  <div id="msg"></div>
-
-  <section class="card" id="auth">
-    <div class="row" style="margin-bottom:10px">
-      <button id="demo">Quick demo account (no signup)</button>
-      <span class="mute">or</span>
+  <section class="card hero" id="auth">
+    <h1>Try a real social backend</h1>
+    <p>FastAPI, PostgreSQL and JWT. Post, edit, delete, then try someone else's post: the server says no.</p>
+    <button id="demo">Continue as a demo user</button>
+    <div style="margin:18px auto 0;max-width:320px;text-align:left">
+      <input id="email" type="email" placeholder="Email">
+      <input id="pass" type="password" placeholder="Password (8+ characters)">
+      <div class="row"><button id="login">Log in</button><button class="ghost" id="signup">Sign up</button></div>
     </div>
-    <input id="email" type="email" placeholder="Email">
-    <input id="pass" type="password" placeholder="Password (8+ characters)">
-    <div class="row"><button id="login">Log in</button><button class="ghost" id="signup">Sign up</button></div>
   </section>
 
   <section id="app" hidden>
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <span class="who"><span class="av" id="av"></span><span>Signed in as <b id="who"></b></span></span><button class="ghost" id="logout">Log out</button>
+      <div class="compose">
+        <div class="av" id="av"></div>
+        <div class="f">
+          <input id="title" placeholder="Title">
+          <textarea id="content" placeholder="What's on your mind?"></textarea>
+          <div class="row"><span class="mute" id="who"></span><span class="sp"></span>
+            <button class="ghost" id="logout">Log out</button><button id="publish">Post</button></div>
+        </div>
       </div>
-      <input id="title" placeholder="Post title">
-      <textarea id="content" placeholder="What's on your mind?"></textarea>
-      <button id="publish">Publish</button>
     </div>
-    <div class="row tabs" style="margin-bottom:12px">
-      <button id="t-all" class="on">All posts</button><button id="t-me">My posts</button>
-    </div>
+    <div class="tabs"><button id="t-all" class="on">Everyone</button><button id="t-me">Mine</button></div>
     <div id="feed"></div>
   </section>
 </main>
+<div id="toast"></div>
 <script>
 const $ = id => document.getElementById(id);
 const B = "/social";
 let token = sessionStorage.getItem("soc_token"), me = null, tab = "all";
+const COLORS = ["#1d8cf8","#7c5cff","#e0245e","#12a46b","#f59e0b","#0ea5b7"];
+const color = k => COLORS[Math.abs(Number(k) || 0) % COLORS.length];
 
-const say = (t, c) => { $("msg").textContent = t || ""; $("msg").className = c || ""; };
+let tt;
+const toast = (t, err) => { const e = $("toast"); e.textContent = t; e.className = "show" + (err ? " err" : ""); clearTimeout(tt); tt = setTimeout(() => e.className = "", 3200); };
 async function api(path, opts = {}) {
   opts.headers = Object.assign({}, opts.headers, token ? { Authorization: "Bearer " + token } : {});
   const r = await fetch(B + path, opts);
   if (r.status === 204) return null;
   const body = await r.json().catch(() => ({}));
   if (!r.ok) {
-    const d = body.detail;
-    throw new Error((typeof d === "string" ? d : JSON.stringify(d || body)).slice(0, 200) + " (HTTP " + r.status + ")");
+    const d = body.detail, e = new Error(typeof d === "string" ? d : JSON.stringify(d || body).slice(0, 160));
+    e.status = r.status; throw e;
   }
   return body;
 }
 const jsonOpts = (method, data) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ago = d => { const s = (Date.now() - new Date(/Z$|[+-]\d\d:?\d\d$/.test(d) ? d : d + "Z")) / 1000;
+  return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d"; };
 
 async function signIn(email, password) {
-  const f = new URLSearchParams({ username: email, password });
-  token = (await api("/auth/login", { method: "POST", body: f })).access_token;
+  token = (await api("/auth/login", { method: "POST", body: new URLSearchParams({ username: email, password }) })).access_token;
   sessionStorage.setItem("soc_token", token);
   await start();
 }
 async function start() {
   try { me = await api("/auth/me"); } catch (e) { token = null; sessionStorage.removeItem("soc_token"); return; }
-  $("auth").hidden = true; $("app").hidden = false; $("who").textContent = me.email; $("av").textContent = me.email[0].toUpperCase();
+  $("auth").hidden = true; $("app").hidden = false;
+  $("who").textContent = me.email;
+  $("av").textContent = me.email[0].toUpperCase(); $("av").style.background = color(me.id);
   await load();
 }
 async function load() {
   const posts = await api(tab === "me" ? "/posts/me?limit=50" : "/posts/?limit=50");
-  $("feed").innerHTML = posts.length ? "" : '<div class="empty mute">Nothing here yet.<br>Publish the first post above.</div>';
+  const feed = $("feed"); feed.innerHTML = "";
+  if (!posts.length) feed.innerHTML = '<div class="empty">Nothing here yet.<br>Be the first to post.</div>';
   for (const p of posts) {
     const mine = p.owner_id === me.id, el = document.createElement("div");
-    el.className = "card post" + (mine ? " mine" : "");
-    el.innerHTML = `<div class="head"><span class="av">${mine ? me.email[0].toUpperCase() : "?"}</span>
-      <div><h3>${esc(p.title)}${mine ? '<span class="badge">yours</span>' : ""}</h3>
-      <div class="mute">${mine ? "you" : "another user"} &middot; ${new Date(p.created_at).toLocaleString()}</div></div></div><p>${esc(p.content)}</p>
-      <div class="row"><button class="ghost" data-a="edit">Edit</button><button class="del" data-a="del">Delete</button>
-      ${mine ? "" : '<span class="mute">not yours: try it, the API will refuse</span>'}</div>`;
+    el.className = "card post";
+    el.innerHTML = `<div class="av" style="background:${color(p.owner_id)}">${mine ? esc(me.email[0].toUpperCase()) : "?"}</div>
+      <div class="b"><div class="meta"><b style="color:var(--text)">${mine ? "You" : "User " + p.owner_id}</b>${mine ? '<span class="tag">yours</span>' : ""} &middot; ${ago(p.created_at)}</div>
+      <h3 data-r="t">${esc(p.title)}</h3><p data-r="c">${esc(p.content)}</p>
+      <div class="acts"><button class="ghost" data-a="edit">Edit</button><button class="ghost danger" data-a="del">Delete</button>
+      ${mine ? "" : '<span class="lock">&#128274; not yours: try it</span>'}</div></div>`;
     el.querySelector('[data-a="del"]').onclick = async () => {
-      try { await api("/posts/" + p.id, { method: "DELETE" }); say("Deleted.", "ok"); await load(); }
-      catch (e) { say("Server said: " + e.message, "err"); }
+      try { await api("/posts/" + p.id, { method: "DELETE" }); toast("Post deleted"); await load(); }
+      catch (e) { toast("Server refused (HTTP " + e.status + "): " + e.message, true); }
     };
-    el.querySelector('[data-a="edit"]').onclick = async () => {
-      const t = prompt("New title", p.title); if (t === null) return;
-      try { await api("/posts/" + p.id, jsonOpts("PUT", { title: t })); say("Updated.", "ok"); await load(); }
-      catch (e) { say("Server said: " + e.message, "err"); }
+    el.querySelector('[data-a="edit"]').onclick = () => {
+      const b = el.querySelector(".b");
+      b.querySelector('[data-r="t"]').outerHTML = `<input id="et" value="${esc(p.title)}">`;
+      b.querySelector('[data-r="c"]').outerHTML = `<textarea id="ec">${esc(p.content)}</textarea>`;
+      b.querySelector(".acts").innerHTML = '<button data-a="save">Save</button><button class="ghost" data-a="cancel">Cancel</button>';
+      b.querySelector('[data-a="cancel"]').onclick = load;
+      b.querySelector('[data-a="save"]').onclick = async () => {
+        try { await api("/posts/" + p.id, jsonOpts("PUT", { title: b.querySelector("#et").value, content: b.querySelector("#ec").value })); toast("Saved"); await load(); }
+        catch (e) { toast("Server refused (HTTP " + e.status + "): " + e.message, true); await load(); }
+      };
     };
-    $("feed").appendChild(el);
+    feed.appendChild(el);
   }
 }
 
 $("demo").onclick = async () => {
-  say("Creating a throwaway account (the server may be waking up)...");
+  $("demo").disabled = true; $("demo").textContent = "Setting up (server may be waking)...";
   const id = Math.random().toString(36).slice(2, 10), email = "demo" + id + "@example.com", pw = "demo-pass-" + id;
-  try { await api("/users/", jsonOpts("POST", { email, password: pw })); await signIn(email, pw); say(""); }
-  catch (e) { say(e.message, "err"); }
+  try { await api("/users/", jsonOpts("POST", { email, password: pw })); await signIn(email, pw); }
+  catch (e) { toast(e.message, true); }
+  $("demo").disabled = false; $("demo").textContent = "Continue as a demo user";
 };
-$("login").onclick = async () => { try { say(""); await signIn($("email").value.trim(), $("pass").value); } catch (e) { say(e.message, "err"); } };
+$("login").onclick = async () => { try { await signIn($("email").value.trim(), $("pass").value); } catch (e) { toast(e.message, true); } };
 $("signup").onclick = async () => {
   try { const email = $("email").value.trim(), pw = $("pass").value;
     await api("/users/", jsonOpts("POST", { email, password: pw })); await signIn(email, pw); }
-  catch (e) { say(e.message, "err"); }
+  catch (e) { toast(e.message, true); }
 };
 $("logout").onclick = () => { sessionStorage.removeItem("soc_token"); location.reload(); };
 $("publish").onclick = async () => {
   const title = $("title").value.trim(), content = $("content").value.trim();
-  if (!title || !content) return say("Add a title and some text.", "err");
-  try { await api("/posts/", jsonOpts("POST", { title, content })); $("title").value = $("content").value = ""; say("Published.", "ok"); await load(); }
-  catch (e) { say(e.message, "err"); }
+  if (!title || !content) return toast("Add a title and some text", true);
+  try { await api("/posts/", jsonOpts("POST", { title, content })); $("title").value = $("content").value = ""; toast("Posted"); await load(); }
+  catch (e) { toast(e.message, true); }
 };
 $("t-all").onclick = () => { tab = "all"; $("t-all").className = "on"; $("t-me").className = ""; load(); };
 $("t-me").onclick = () => { tab = "me"; $("t-me").className = "on"; $("t-all").className = ""; load(); };
