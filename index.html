@@ -80,7 +80,7 @@
 
 <main class="wrap">
   <section class="hero">
-    <span class="eyebrow"><i></i>All three running right now</span>
+    <span class="eyebrow" id="eb"><i></i><b id="ebt" style="font-weight:700">Checking the three services…</b></span>
     <h1>Three Python backends. <em>Live, not screenshots.</em></h1>
     <p class="lead">Real databases, real auth, no mock data. Open any of them, use it, and watch the API answer.</p>
     <div class="status" id="status">
@@ -136,12 +136,23 @@
   </footer>
 </main>
 <script>
-document.querySelectorAll(".svc").forEach(async el => {
-  const t0 = performance.now(), out = el.querySelector("span");
-  try { const r = await fetch("/" + el.dataset.k + "/health", { cache: "no-store" });
-    el.classList.add(r.ok ? "up" : "down"); out.textContent = r.ok ? Math.round(performance.now() - t0) + " ms" : "down"; }
-  catch (e) { el.classList.add("down"); out.textContent = "down"; }
-});
+const svcs = [...document.querySelectorAll(".svc")], ebt = document.getElementById("ebt");
+function summary() {
+  const up = svcs.filter(e => e.classList.contains("up")).length, done = svcs.filter(e => e.classList.contains("up") || e.dataset.tries >= 4).length;
+  ebt.textContent = up === svcs.length ? "All three running right now" : done < svcs.length ? `${up} of 3 up · waking the others…` : `${up} of 3 up right now`;
+}
+async function check(el) {
+  const out = el.querySelector("span"); el.dataset.tries = (+el.dataset.tries || 0) + 1;
+  const t0 = performance.now();
+  try { const r = await fetch("/" + el.dataset.k + "/health", { cache: "no-store" }); if (!r.ok) throw 0;
+    el.classList.remove("down"); el.classList.add("up"); out.textContent = Math.round(performance.now() - t0) + " ms"; }
+  catch (e) {
+    if (el.dataset.tries < 4) { out.textContent = "starting…"; setTimeout(() => check(el), 5000); }
+    else { el.classList.add("down"); out.textContent = "down"; }
+  }
+  summary();
+}
+svcs.forEach(check);
 </script>
 </body>
 </html>
