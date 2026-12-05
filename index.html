@@ -5,156 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anish B H - backend projects, running live</title>
 <style>
-  :root{--bg:#0f1318;--card:#171d25;--line:#273140;--text:#e6ebf1;--mute:#93a0b1;--acc:#5aa9ff;--ok:#4cc38a;--bad:#ff7a7a}
+  :root{--bg:#eceae4;--ink:#1d1b18;--mute:#6f6a60}
   *{box-sizing:border-box}
-  body{background-image:radial-gradient(900px 380px at 50% -120px,rgba(90,169,255,.14),transparent 70%);background-repeat:no-repeat}
-  .card{transition:border-color .15s}.card:hover{border-color:#34455a}
-  h1{font-size:2rem;letter-spacing:-.02em}
-  button:hover:not(:disabled){filter:brightness(1.1)}
-  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
-  main{max-width:860px;margin:0 auto;padding:40px 18px 64px}
-  h1{font-size:1.7rem;margin:0 0 6px}
-  .sub{color:var(--mute);margin:0 0 28px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 20px}
-  .card h2{font-size:1.15rem;margin:0 0 4px}
-  .stack{color:var(--mute);font-size:.88rem;margin:0 0 10px}
-  .links a{color:var(--acc);text-decoration:none;margin-right:16px;font-size:.92rem}
-  .links a.open{background:var(--acc);color:#07121f;font-weight:600;padding:5px 12px;border-radius:8px}
-  .links a:hover{text-decoration:underline}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;align-items:center}
-  input,button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#0f1318;color:var(--text);padding:8px 12px}
-  input[type=file]{padding:6px}
-  button{background:var(--acc);color:#07121f;border:0;font-weight:600;cursor:pointer}
-  button:disabled{opacity:.5;cursor:default}
-  .bar{height:10px;background:#0f1318;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:1;min-width:160px}
-  .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
-  .out{margin:12px 0 0;padding:10px 12px;background:#0f1318;border:1px solid var(--line);border-radius:8px;font-size:.9rem;white-space:pre-wrap;min-height:2.4em;color:var(--mute)}
-  .out.ok{color:var(--text)} .out.err{color:var(--bad)}
-  footer{color:var(--mute);font-size:.85rem;margin-top:28px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:56px 20px 48px}
+  header{margin:0 0 40px}
+  .kick{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+  h1{font:600 2.5rem/1.15 Georgia,"Times New Roman",serif;margin:0 0 12px;letter-spacing:-.01em}
+  .sub{color:var(--mute);max-width:620px;margin:0}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .p{border-radius:18px;padding:22px;display:flex;flex-direction:column;min-height:440px;transition:transform .18s,box-shadow .18s}
+  .p:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.14)}
+  .p h2{margin:0 0 4px;font-size:1.3rem}
+  .tech{font-size:.82rem;margin:0 0 16px;opacity:.75}
+  .prev{flex:1;margin:0 0 18px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+  .btns{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .btns a{text-decoration:none;font-size:.88rem}
+  .open{font-weight:700;padding:9px 18px;border-radius:99px}
+  .btns a:not(.open):hover{text-decoration:underline}
+
+  /* social: light feed */
+  .soc{background:#fff;border:1px solid #e1e5ee}
+  .soc .tech{color:#657287}
+  .soc .open{background:linear-gradient(135deg,#1d8cf8,#7c5cff);color:#fff}
+  .soc .btns a:not(.open){color:#657287}
+  .post{display:flex;gap:10px;background:#f3f5f9;border-radius:14px;padding:10px 12px;font-size:.85rem}
+  .av{width:30px;height:30px;border-radius:50%;flex:none;color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+  .post b{display:block;font-size:.82rem}
+  .post span{color:#657287}
+  .lock{font-size:.74rem;color:#e0245e;background:#fde8ef;border-radius:99px;padding:2px 10px;align-self:flex-start}
+
+  /* docs: paper */
+  .doc{background:#f8f2e4;border:1px solid #e2d8c3;font-family:Georgia,"Times New Roman",serif}
+  .doc h2{font-family:Georgia,serif}
+  .doc .tech{color:#7a6f60;font-family:"Segoe UI",system-ui,sans-serif}
+  .doc .open{background:#2b2622;color:#fffdf8;font-family:"Segoe UI",system-ui,sans-serif}
+  .doc .btns a:not(.open){color:#4f46e5;font-family:"Segoe UI",system-ui,sans-serif}
+  .q{align-self:flex-end;background:#2b2622;color:#fffdf8;border-radius:14px 14px 2px 14px;padding:8px 12px;font-size:.85rem;max-width:88%}
+  .a{background:#fffdf8;border:1px solid #e2d8c3;border-radius:2px 14px 14px 14px;padding:10px 12px;font-size:.9rem}
+  .chips{display:flex;gap:6px;margin-top:8px}
+  .chips i{font:600 .72rem "Segoe UI",sans-serif;font-style:normal;background:#ece9ff;color:#4f46e5;border-radius:99px;padding:1px 9px}
+
+  /* tasks: console */
+  .tsk{background:#0b0f0d;border:1px solid #1f3a2c;color:#c9f5dc;font-family:Consolas,"Courier New",monospace}
+  .tsk h2{letter-spacing:.04em}
+  .tsk .tech{color:#5fbf8e}
+  .tsk .open{background:#3ddc97;color:#04130b}
+  .tsk .btns a:not(.open){color:#5fbf8e}
+  .job{display:flex;align-items:center;gap:10px;font-size:.78rem}
+  .job em{font-style:normal;width:52px;color:#5fbf8e}
+  .bar{flex:1;height:8px;background:#13241b;border-radius:4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#3ddc97;animation:fill 4s ease-in-out infinite alternate}
+  .job:nth-child(2) .bar i{animation-duration:5.5s;background:#f5c542}
+  .job:nth-child(3) .bar i{animation-duration:3.2s}
+  @keyframes fill{from{width:8%}to{width:100%}}
+  .log{font-size:.72rem;color:#5fbf8e;margin-top:6px}
+  .log span{color:#3ddc97}
+
+  footer{color:var(--mute);font-size:.85rem;margin-top:36px;max-width:760px}
 </style>
 </head>
 <body>
 <main>
-  <h1>Backend projects, running live</h1>
-  <p class="sub">Three Python APIs on one free server. Each panel below calls the real API, no mock data. Built by Anish B H.</p>
+  <header>
+    <p class="kick">Anish B H &middot; Backend developer</p>
+    <h1>Three backends. Three live apps.</h1>
+    <p class="sub">Each project runs for real on this server: real database, real auth, no mock data. Open one and use it.</p>
+  </header>
 
-  <section class="card" id="social">
-    <h2>Social media API</h2>
-    <p class="stack">FastAPI, PostgreSQL, JWT auth, ownership rules on posts</p>
-    <p class="links"><a href="/social-app/" class="open">Open the app</a><a href="/social/docs">Swagger UI</a><a href="https://github.com/Anishbh06/fastapi-social-backend">Code</a></p>
-    <div class="row">
-      <button id="s-go">Create a user, log in and publish a post</button>
-    </div>
-    <div class="out" id="s-out">Click the button. It registers a throwaway user, logs in, posts, then lists the latest posts.</div>
-  </section>
+  <div class="grid">
+    <section class="p soc">
+      <h2>Social media API</h2>
+      <p class="tech">FastAPI &middot; PostgreSQL &middot; JWT</p>
+      <div class="prev">
+        <div class="post"><div class="av" style="background:#7c5cff">U</div><div><b>User 12 <span>&middot; 2m</span></b>First post from the API.</div></div>
+        <div class="post"><div class="av" style="background:#12a46b">Y</div><div><b>You <span>&middot; just now</span></b>Edit and delete work on mine.</div></div>
+        <span class="lock">&#128274; edit someone else's post: 403</span>
+      </div>
+      <div class="btns"><a class="open" href="/social-app/">Open the app</a><a href="/social/docs">Swagger</a><a href="https://github.com/Anishbh06/fastapi-social-backend">Code</a></div>
+    </section>
 
-  <section class="card" id="docs">
-    <h2>Document intelligence API</h2>
-    <p class="stack">FastAPI, pgvector similarity search, Gemini, answers with citations</p>
-    <p class="links"><a href="/documents-app/" class="open">Open the app</a><a href="/documents/docs">Swagger UI</a><a href="https://github.com/Anishbh06/document-intelligence-api">Code</a></p>
-    <div class="row">
-      <input type="file" id="d-file" accept="application/pdf">
-      <input type="text" id="d-q" placeholder="Ask a question about the PDF" size="30">
-      <button id="d-go">Upload and ask</button>
-    </div>
-    <div class="out" id="d-out">Pick a small text PDF, type a question. It is split into chunks, embedded, searched, and the answer cites the chunks used. Please do not upload anything private.</div>
-  </section>
+    <section class="p doc">
+      <h2>Document intelligence</h2>
+      <p class="tech">FastAPI &middot; pgvector &middot; Gemini</p>
+      <div class="prev">
+        <div class="q">What is the notice period?</div>
+        <div class="a">The contract requires <b>30 days</b> written notice by either party.
+          <div class="chips"><i>1</i><i>2</i></div></div>
+      </div>
+      <div class="btns"><a class="open" href="/documents-app/">Open the app</a><a href="/documents/docs">Swagger</a><a href="https://github.com/Anishbh06/document-intelligence-api">Code</a></div>
+    </section>
 
-  <section class="card" id="tasks">
-    <h2>Task and notification engine</h2>
-    <p class="stack">FastAPI, async SQLAlchemy, background tasks, WebSocket progress</p>
-    <p class="links"><a href="/tasks-app/" class="open">Open the app</a><a href="/tasks/docs">Swagger UI</a><a href="https://github.com/Anishbh06/distributed-task-notification-engine">Code</a></p>
-    <div class="row">
-      <button id="t-go">Start a 50 second task</button>
-      <div class="bar"><i id="t-bar"></i></div>
-      <span id="t-pct">0%</span>
-    </div>
-    <div class="out" id="t-out">Starts a job and streams its progress over a WebSocket.</div>
-  </section>
+    <section class="p tsk">
+      <h2>TASK ENGINE // LIVE</h2>
+      <p class="tech">FastAPI &middot; async SQLAlchemy &middot; WebSocket</p>
+      <div class="prev">
+        <div class="job"><em>job-01</em><div class="bar"><i></i></div></div>
+        <div class="job"><em>job-02</em><div class="bar"><i></i></div></div>
+        <div class="job"><em>job-03</em><div class="bar"><i></i></div></div>
+        <div class="log"><span>&gt;</span> job-03 progress 60%</div>
+      </div>
+      <div class="btns"><a class="open" href="/tasks-app/">Open the app</a><a href="/tasks/docs">Swagger</a><a href="https://github.com/Anishbh06/distributed-task-notification-engine">Code</a></div>
+    </section>
+  </div>
 
-  <footer>Free hosting: the first request after a long idle gap can take up to a minute. Demo accounts and data are shared and may be wiped.
-  Hosted copies run background work inside the API process; the repos also ship the full Celery and Redis setup with Docker Compose.</footer>
+  <footer>Free hosting: the first request after a long idle gap can take up to a minute. Demo accounts and data are shared and may be wiped, so please do not enter anything private. Hosted copies run background work inside the API process; the repos also ship the full Celery and Redis setup with Docker Compose.</footer>
 </main>
-<script>
-const $ = id => document.getElementById(id);
-const rnd = () => Math.random().toString(36).slice(2, 10);
-const show = (id, text, cls) => { const e = $(id); e.textContent = text; e.className = "out " + (cls || ""); };
-async function api(url, opts) {
-  const r = await fetch(url, opts);
-  const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(url + " returned " + r.status + " " + JSON.stringify(body).slice(0, 160));
-  return body;
-}
-const json = (data, tok) => ({
-  method: "POST",
-  headers: Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {}),
-  body: JSON.stringify(data)
-});
-
-$("s-go").onclick = async () => {
-  const b = $("s-go"); b.disabled = true; show("s-out", "Working (the server may be waking up)...");
-  try {
-    const email = "demo" + rnd() + "@example.com", password = "demo-pass-" + rnd();
-    await api("/social/users/", json({ email, password }));
-    const form = new URLSearchParams({ username: email, password });
-    const tok = (await api("/social/auth/login", { method: "POST", body: form })).access_token;
-    await api("/social/posts/", json({ title: "Hello from the demo", content: "Created from the live demo page." }, tok));
-    const posts = await api("/social/posts/", { headers: { Authorization: "Bearer " + tok } });
-    show("s-out", "Registered " + email + ", logged in, created a post.\nLatest posts: " +
-      posts.slice(0, 3).map(p => '"' + p.title + '"').join(", "), "ok");
-  } catch (e) { show("s-out", e.message, "err"); }
-  b.disabled = false;
-};
-
-$("d-go").onclick = async () => {
-  const f = $("d-file").files[0], q = $("d-q").value.trim();
-  if (!f || !q) return show("d-out", "Choose a PDF and type a question first.", "err");
-  const b = $("d-go"); b.disabled = true;
-  try {
-    show("d-out", "Registering a throwaway user...");
-    const u = rnd();
-    const tok = (await api("/documents/api/v1/auth/register", json({ username: "demo" + u, email: "demo" + u + "@example.com", password: "demo-pass-" + u }))).access_token;
-    const auth = { Authorization: "Bearer " + tok };
-    show("d-out", "Uploading and indexing...");
-    const fd = new FormData(); fd.append("file", f);
-    const job = (await api("/documents/api/v1/upload", { method: "POST", headers: auth, body: fd })).job;
-    let docId = null;
-    for (let i = 0; i < 40 && !docId; i++) {
-      await new Promise(r => setTimeout(r, 2000));
-      const j = await api("/documents/api/v1/jobs/" + job.id, { headers: auth });
-      if (j.status === "failed") throw new Error("Indexing failed: " + (j.error_message || "").slice(0, 160));
-      if (j.status === "completed") docId = j.document_id;
-      else show("d-out", "Indexing... " + j.progress + "%");
-    }
-    if (!docId) throw new Error("Indexing took too long, try a smaller PDF.");
-    show("d-out", "Asking Gemini...");
-    const a = await api("/documents/api/v1/query", json({ document_id: docId, question: q }, tok));
-    const cites = (a.citations || []).slice(0, 2).map(c => "  - chunk " + c.chunk_index + ": " + c.content.slice(0, 110)).join("\n");
-    show("d-out", a.answer + "\n\nCitations:\n" + cites, "ok");
-  } catch (e) { show("d-out", e.message, "err"); }
-  b.disabled = false;
-};
-
-$("t-go").onclick = async () => {
-  const b = $("t-go"); b.disabled = true; $("t-bar").style.width = "0"; $("t-pct").textContent = "0%";
-  try {
-    show("t-out", "Registering a throwaway user...");
-    const u = rnd();
-    const tok = (await api("/tasks/api/v1/auth/register", json({ email: "demo" + u + "@example.com", password: "demo-pass-" + u }))).access_token;
-    const id = (await api("/tasks/api/v1/tasks", json({}, tok))).task_id;
-    show("t-out", "Task " + id + " created. Listening on the WebSocket...");
-    const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/tasks/api/v1/ws/tasks/" + id + "?token=" + tok);
-    ws.onmessage = ev => {
-      const m = JSON.parse(ev.data);
-      $("t-bar").style.width = m.progress + "%"; $("t-pct").textContent = m.progress + "%";
-      show("t-out", "Task " + id + "\nstatus: " + m.status, m.status === "completed" ? "ok" : "");
-      if (m.status === "completed" || m.status === "failed") { ws.close(); b.disabled = false; }
-    };
-    ws.onerror = () => { show("t-out", "WebSocket error.", "err"); b.disabled = false; };
-    return;
-  } catch (e) { show("t-out", e.message, "err"); }
-  b.disabled = false;
-};
-</script>
 </body>
 </html>
