@@ -10,7 +10,7 @@ One small container that runs three of my backend projects behind a single URL, 
 
 ## Screenshots
 
-**Social API**: posts feed with JWT auth (`/social-app/`)
+**Social API**: feed with JWT auth, ownership checks and a live API-call log (`/social-app/`)
 ![Social API](screenshots/social.png)
 
 **Document Intelligence**: ask a PDF a question, answer cites its sources (`/documents-app/`)
