@@ -12,10 +12,12 @@
   header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
   h1{font-size:1.4rem;margin:0}
   header a{color:var(--acc);text-decoration:none;font-size:.9rem;margin-left:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
+  .card{box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 6px 18px rgba(0,0,0,.25);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
   .mute{color:var(--mute);font-size:.88rem}
   input,button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#0f1318;color:var(--text);padding:8px 12px}
   input{width:100%;margin:0 0 10px}
+  button:hover:not(:disabled){filter:brightness(1.1)}
+  input:focus{outline:2px solid var(--acc);outline-offset:-1px}
   button{background:var(--acc);color:#07121f;border:0;font-weight:600;cursor:pointer}
   button.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
   button:disabled{opacity:.5;cursor:default}
@@ -120,7 +122,7 @@ function watch(id, existing) {
   let last = -1;
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data); update(id, m);
-    if (m.progress >= last + 25 || m.status === "completed" || m.status === "failed") { last = m.progress; note(nameOf(id) + ": " + m.status + " " + m.progress + "%"); }
+    if (m.progress >= last + 10 || m.status === "completed" || m.status === "failed") { last = m.progress; note(nameOf(id) + ": " + m.status + " " + m.progress + "%"); }
     if (m.status === "completed" || m.status === "failed") ws.close();
   };
   ws.onerror = async () => {

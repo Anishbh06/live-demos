@@ -94,7 +94,7 @@ $("s-go").onclick = async () => {
     await api("/social/users/", json({ email, password }));
     const form = new URLSearchParams({ username: email, password });
     const tok = (await api("/social/auth/login", { method: "POST", body: form })).access_token;
-    await api("/social/posts/", json({ title: "Hello from the demo", content: "Posted by " + email }, tok));
+    await api("/social/posts/", json({ title: "Hello from the demo", content: "Created from the live demo page." }, tok));
     const posts = await api("/social/posts/", { headers: { Authorization: "Bearer " + tok } });
     show("s-out", "Registered " + email + ", logged in, created a post.\nLatest posts: " +
       posts.slice(0, 3).map(p => '"' + p.title + '"').join(", "), "ok");
