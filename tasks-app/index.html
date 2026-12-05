@@ -63,7 +63,8 @@
 const $ = id => document.getElementById(id);
 const B = "/tasks/api/v1";
 let token = sessionStorage.getItem("tk_token"), user = JSON.parse(sessionStorage.getItem("tk_user") || "null");
-const cards = {};
+const cards = {}, names = {};
+const nameOf = id => names[id] || (names[id] = "Task " + (Object.keys(names).length + 1));
 
 const say = (t, c) => { $("msg").textContent = t || ""; $("msg").className = c || ""; };
 async function api(path, opts = {}) {
@@ -100,7 +101,7 @@ function card(id) {
   if (cards[id]) return cards[id];
   if ($("tasks").querySelector("p")) $("tasks").innerHTML = "";
   const el = document.createElement("div"); el.className = "card";
-  el.innerHTML = `<div class="row" style="justify-content:space-between"><b>Task ${id.slice(0, 8)}</b><span class="st">pending</span></div>
+  el.innerHTML = `<div class="row" style="justify-content:space-between"><b>${nameOf(id)}</b><span class="st">pending</span></div>
     <div class="bar"><i></i></div><div class="mute pct">0%</div>`;
   $("tasks").prepend(el); return (cards[id] = el);
 }
@@ -114,16 +115,16 @@ function update(id, m) {
 
 function watch(id, existing) {
   card(id);
-  if (!existing) { remember(id); note("Task " + id.slice(0, 8) + " created"); }
+  if (!existing) { remember(id); note(nameOf(id) + " created"); }
   const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/tasks/api/v1/ws/tasks/" + id + "?token=" + token);
   let last = -1;
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data); update(id, m);
-    if (m.progress >= last + 25 || m.status === "completed" || m.status === "failed") { last = m.progress; note("Task " + id.slice(0, 8) + ": " + m.status + " " + m.progress + "%"); }
+    if (m.progress >= last + 25 || m.status === "completed" || m.status === "failed") { last = m.progress; note(nameOf(id) + ": " + m.status + " " + m.progress + "%"); }
     if (m.status === "completed" || m.status === "failed") ws.close();
   };
   ws.onerror = async () => {
-    try { update(id, await api("/tasks/" + id)); } catch (e) { note("Task " + id.slice(0, 8) + ": could not connect"); }
+    try { update(id, await api("/tasks/" + id)); } catch (e) { note(nameOf(id) + ": could not connect"); }
   };
 }
 

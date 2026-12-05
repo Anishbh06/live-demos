@@ -103,7 +103,7 @@ async function load() {
     const mine = p.owner_id === me.id, el = document.createElement("div");
     el.className = "card post";
     el.innerHTML = `<h3>${esc(p.title)}${mine ? '<span class="badge">yours</span>' : ""}</h3>
-      <div class="mute">user #${p.owner_id} - ${new Date(p.created_at).toLocaleString()}</div><p>${esc(p.content)}</p>
+      <div class="mute">${mine ? "you" : "another user"} - ${new Date(p.created_at).toLocaleString()}</div><p>${esc(p.content)}</p>
       <div class="row"><button class="ghost" data-a="edit">Edit</button><button class="del" data-a="del">Delete</button>
       ${mine ? "" : '<span class="mute">not yours: try it, the API will refuse</span>'}</div>`;
     el.querySelector('[data-a="del"]').onclick = async () => {
