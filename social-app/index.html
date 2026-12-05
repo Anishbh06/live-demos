@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social media API - live app</title>
+<style>
+  :root{--bg:#0f1318;--card:#171d25;--line:#273140;--text:#e6ebf1;--mute:#93a0b1;--acc:#5aa9ff;--ok:#4cc38a;--bad:#ff7a7a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:28px 18px 64px}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  h1{font-size:1.4rem;margin:0}
+  header a{color:var(--acc);text-decoration:none;font-size:.9rem;margin-left:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
+  .mute{color:var(--mute);font-size:.88rem}
+  input,textarea,button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#0f1318;color:var(--text);padding:8px 12px}
+  input,textarea{width:100%;margin:0 0 10px}
+  textarea{min-height:70px;resize:vertical}
+  button{background:var(--acc);color:#07121f;border:0;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
+  button.del{background:transparent;border:1px solid var(--bad);color:var(--bad);font-weight:500}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tabs button{background:transparent;border:1px solid var(--line);color:var(--mute)}
+  .tabs button.on{background:var(--acc);color:#07121f;border-color:var(--acc)}
+  .post h3{margin:0 0 2px;font-size:1.05rem}
+  .post p{margin:4px 0 10px;white-space:pre-wrap}
+  .badge{font-size:.75rem;border:1px solid var(--ok);color:var(--ok);border-radius:99px;padding:1px 8px;margin-left:8px}
+  #msg{min-height:1.5em;font-size:.9rem;margin:0 0 12px}
+  #msg.err{color:var(--bad)} #msg.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Social media API</h1>
+    <div><a href="/social/docs">Swagger UI</a><a href="https://github.com/Anishbh06/fastapi-social-backend">Code</a><a href="/">All projects</a></div>
+  </header>
+  <p class="mute">A small front end over the real API: FastAPI, PostgreSQL, JWT auth. You can only edit or delete your own posts, and the server enforces that, not this page.</p>
+  <div id="msg"></div>
+
+  <section class="card" id="auth">
+    <div class="row" style="margin-bottom:10px">
+      <button id="demo">Quick demo account (no signup)</button>
+      <span class="mute">or</span>
+    </div>
+    <input id="email" type="email" placeholder="Email">
+    <input id="pass" type="password" placeholder="Password (8+ characters)">
+    <div class="row"><button id="login">Log in</button><button class="ghost" id="signup">Sign up</button></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <span>Signed in as <b id="who"></b></span><button class="ghost" id="logout">Log out</button>
+      </div>
+      <input id="title" placeholder="Post title">
+      <textarea id="content" placeholder="What's on your mind?"></textarea>
+      <button id="publish">Publish</button>
+    </div>
+    <div class="row tabs" style="margin-bottom:12px">
+      <button id="t-all" class="on">All posts</button><button id="t-me">My posts</button>
+    </div>
+    <div id="feed"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const B = "/social";
+let token = sessionStorage.getItem("soc_token"), me = null, tab = "all";
+
+const say = (t, c) => { $("msg").textContent = t || ""; $("msg").className = c || ""; };
+async function api(path, opts = {}) {
+  opts.headers = Object.assign({}, opts.headers, token ? { Authorization: "Bearer " + token } : {});
+  const r = await fetch(B + path, opts);
+  if (r.status === 204) return null;
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const d = body.detail;
+    throw new Error((typeof d === "string" ? d : JSON.stringify(d || body)).slice(0, 200) + " (HTTP " + r.status + ")");
+  }
+  return body;
+}
+const jsonOpts = (method, data) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function signIn(email, password) {
+  const f = new URLSearchParams({ username: email, password });
+  token = (await api("/auth/login", { method: "POST", body: f })).access_token;
+  sessionStorage.setItem("soc_token", token);
+  await start();
+}
+async function start() {
+  try { me = await api("/auth/me"); } catch (e) { token = null; sessionStorage.removeItem("soc_token"); return; }
+  $("auth").hidden = true; $("app").hidden = false; $("who").textContent = me.email;
+  await load();
+}
+async function load() {
+  const posts = await api(tab === "me" ? "/posts/me?limit=50" : "/posts/?limit=50");
+  $("feed").innerHTML = posts.length ? "" : '<p class="mute">No posts yet. Publish the first one.</p>';
+  for (const p of posts) {
+    const mine = p.owner_id === me.id, el = document.createElement("div");
+    el.className = "card post";
+    el.innerHTML = `<h3>${esc(p.title)}${mine ? '<span class="badge">yours</span>' : ""}</h3>
+      <div class="mute">user #${p.owner_id} - ${new Date(p.created_at).toLocaleString()}</div><p>${esc(p.content)}</p>
+      <div class="row"><button class="ghost" data-a="edit">Edit</button><button class="del" data-a="del">Delete</button>
+      ${mine ? "" : '<span class="mute">not yours: try it, the API will refuse</span>'}</div>`;
+    el.querySelector('[data-a="del"]').onclick = async () => {
+      try { await api("/posts/" + p.id, { method: "DELETE" }); say("Deleted.", "ok"); await load(); }
+      catch (e) { say("Server said: " + e.message, "err"); }
+    };
+    el.querySelector('[data-a="edit"]').onclick = async () => {
+      const t = prompt("New title", p.title); if (t === null) return;
+      try { await api("/posts/" + p.id, jsonOpts("PUT", { title: t })); say("Updated.", "ok"); await load(); }
+      catch (e) { say("Server said: " + e.message, "err"); }
+    };
+    $("feed").appendChild(el);
+  }
+}
+
+$("demo").onclick = async () => {
+  say("Creating a throwaway account (the server may be waking up)...");
+  const id = Math.random().toString(36).slice(2, 10), email = "demo" + id + "@example.com", pw = "demo-pass-" + id;
+  try { await api("/users/", jsonOpts("POST", { email, password: pw })); await signIn(email, pw); say(""); }
+  catch (e) { say(e.message, "err"); }
+};
+$("login").onclick = async () => { try { say(""); await signIn($("email").value.trim(), $("pass").value); } catch (e) { say(e.message, "err"); } };
+$("signup").onclick = async () => {
+  try { const email = $("email").value.trim(), pw = $("pass").value;
+    await api("/users/", jsonOpts("POST", { email, password: pw })); await signIn(email, pw); }
+  catch (e) { say(e.message, "err"); }
+};
+$("logout").onclick = () => { sessionStorage.removeItem("soc_token"); location.reload(); };
+$("publish").onclick = async () => {
+  const title = $("title").value.trim(), content = $("content").value.trim();
+  if (!title || !content) return say("Add a title and some text.", "err");
+  try { await api("/posts/", jsonOpts("POST", { title, content })); $("title").value = $("content").value = ""; say("Published.", "ok"); await load(); }
+  catch (e) { say(e.message, "err"); }
+};
+$("t-all").onclick = () => { tab = "all"; $("t-all").className = "on"; $("t-me").className = ""; load(); };
+$("t-me").onclick = () => { tab = "me"; $("t-me").className = "on"; $("t-all").className = ""; load(); };
+if (token) start();
+</script>
+</body>
+</html>

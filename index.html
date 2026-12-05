@@ -15,6 +15,7 @@
   .card h2{font-size:1.15rem;margin:0 0 4px}
   .stack{color:var(--mute);font-size:.88rem;margin:0 0 10px}
   .links a{color:var(--acc);text-decoration:none;margin-right:16px;font-size:.92rem}
+  .links a.open{background:var(--acc);color:#07121f;font-weight:600;padding:5px 12px;border-radius:8px}
   .links a:hover{text-decoration:underline}
   .row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;align-items:center}
   input,button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#0f1318;color:var(--text);padding:8px 12px}
@@ -36,7 +37,7 @@
   <section class="card" id="social">
     <h2>Social media API</h2>
     <p class="stack">FastAPI, PostgreSQL, JWT auth, ownership rules on posts</p>
-    <p class="links"><a href="/social/docs">Swagger UI</a><a href="https://github.com/Anishbh06/fastapi-social-backend">Code</a></p>
+    <p class="links"><a href="/social-app/" class="open">Open the app</a><a href="/social/docs">Swagger UI</a><a href="https://github.com/Anishbh06/fastapi-social-backend">Code</a></p>
     <div class="row">
       <button id="s-go">Create a user, log in and publish a post</button>
     </div>
@@ -46,7 +47,7 @@
   <section class="card" id="docs">
     <h2>Document intelligence API</h2>
     <p class="stack">FastAPI, pgvector similarity search, Gemini, answers with citations</p>
-    <p class="links"><a href="/documents/docs">Swagger UI</a><a href="https://github.com/Anishbh06/document-intelligence-api">Code</a></p>
+    <p class="links"><a href="/documents-app/" class="open">Open the app</a><a href="/documents/docs">Swagger UI</a><a href="https://github.com/Anishbh06/document-intelligence-api">Code</a></p>
     <div class="row">
       <input type="file" id="d-file" accept="application/pdf">
       <input type="text" id="d-q" placeholder="Ask a question about the PDF" size="30">
@@ -58,7 +59,7 @@
   <section class="card" id="tasks">
     <h2>Task and notification engine</h2>
     <p class="stack">FastAPI, async SQLAlchemy, background tasks, WebSocket progress</p>
-    <p class="links"><a href="/tasks/docs">Swagger UI</a><a href="https://github.com/Anishbh06/distributed-task-notification-engine">Code</a></p>
+    <p class="links"><a href="/tasks-app/" class="open">Open the app</a><a href="/tasks/docs">Swagger UI</a><a href="https://github.com/Anishbh06/distributed-task-notification-engine">Code</a></p>
     <div class="row">
       <button id="t-go">Start a 50 second task</button>
       <div class="bar"><i id="t-bar"></i></div>

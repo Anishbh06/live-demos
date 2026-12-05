@@ -1,3 +1,14 @@
+# Stage 1: build the document intelligence UI as static files.
+FROM node:20-slim AS ui
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+ADD https://api.github.com/repos/Anishbh06/document-intelligence-api/git/refs/heads/main /tmp/v-ui
+RUN git clone --depth 1 https://github.com/Anishbh06/document-intelligence-api /src
+WORKDIR /src/frontend
+RUN npm ci --no-audit --no-fund
+ENV STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/documents-app NEXT_PUBLIC_API_URL=/documents
+RUN npx next build
+
+# Stage 2: the three APIs plus nginx.
 FROM python:3.12-slim
 
 RUN apt-get update \
@@ -19,7 +30,10 @@ RUN set -e; \
     done
 
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
-COPY index.html /srv/index.html
+COPY index.html waking.html /srv/
+COPY social-app /srv/social-app
+COPY tasks-app /srv/tasks-app
+COPY --from=ui /src/frontend/out /srv/documents-app
 COPY start.sh /start.sh
 RUN chmod +x /start.sh
 

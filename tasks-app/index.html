@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task and notification engine - live app</title>
+<style>
+  :root{--bg:#0f1318;--card:#171d25;--line:#273140;--text:#e6ebf1;--mute:#93a0b1;--acc:#5aa9ff;--ok:#4cc38a;--bad:#ff7a7a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+  main{max-width:820px;margin:0 auto;padding:28px 18px 64px}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  h1{font-size:1.4rem;margin:0}
+  header a{color:var(--acc);text-decoration:none;font-size:.9rem;margin-left:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
+  .mute{color:var(--mute);font-size:.88rem}
+  input,button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#0f1318;color:var(--text);padding:8px 12px}
+  input{width:100%;margin:0 0 10px}
+  button{background:var(--acc);color:#07121f;border:0;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}}
+  .bar{height:10px;background:#0f1318;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+  .bar.done i{background:var(--ok)} .bar.fail i{background:var(--bad)}
+  .st{font-size:.78rem;border:1px solid var(--line);border-radius:99px;padding:1px 9px;color:var(--mute)}
+  .st.completed{color:var(--ok);border-color:var(--ok)} .st.failed{color:var(--bad);border-color:var(--bad)} .st.running{color:var(--acc);border-color:var(--acc)}
+  #log{max-height:360px;overflow:auto;font-size:.85rem;font-family:ui-monospace,Consolas,monospace}
+  #log div{padding:3px 0;border-bottom:1px solid var(--line)}
+  #msg{min-height:1.5em;font-size:.9rem;margin:0 0 12px;color:var(--mute)} #msg.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Task and notification engine</h1>
+    <div><a href="/tasks/docs">Swagger UI</a><a href="https://github.com/Anishbh06/distributed-task-notification-engine">Code</a><a href="/">All projects</a></div>
+  </header>
+  <p class="mute">Start background jobs and watch their progress arrive over a WebSocket. Each task is stored in PostgreSQL, owned by your user, and pushes updates as they happen.</p>
+  <div id="msg"></div>
+
+  <section class="card" id="auth">
+    <div class="row" style="margin-bottom:10px"><button id="demo">Quick demo account (no signup)</button><span class="mute">or</span></div>
+    <input id="email" type="email" placeholder="Email">
+    <input id="pass" type="password" placeholder="Password">
+    <div class="row"><button id="login">Log in</button><button class="ghost" id="signup">Sign up</button></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="card row" style="justify-content:space-between">
+      <span>Signed in as <b id="who"></b></span>
+      <span class="row"><button id="start">Start a task</button><button class="ghost" id="logout">Log out</button></span>
+    </div>
+    <div class="grid">
+      <div><h3 style="margin:0 0 10px">Tasks</h3><div id="tasks"><p class="mute">No tasks yet. Start one, or start several at once.</p></div></div>
+      <div><h3 style="margin:0 0 10px">Notifications</h3><div class="card" id="log"><span class="mute">Events show up here live.</span></div></div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const B = "/tasks/api/v1";
+let token = sessionStorage.getItem("tk_token"), user = JSON.parse(sessionStorage.getItem("tk_user") || "null");
+const cards = {};
+
+const say = (t, c) => { $("msg").textContent = t || ""; $("msg").className = c || ""; };
+async function api(path, opts = {}) {
+  opts.headers = Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {});
+  const r = await fetch(B + path, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(JSON.stringify(body.detail || body).slice(0, 200) + " (HTTP " + r.status + ")");
+  return body;
+}
+const post = (p, d) => api(p, { method: "POST", body: JSON.stringify(d) });
+const note = text => {
+  const d = document.createElement("div");
+  d.textContent = new Date().toLocaleTimeString() + "  " + text;
+  if ($("log").querySelector("span")) $("log").innerHTML = "";
+  $("log").prepend(d);
+};
+
+function setAuth(res) {
+  token = res.access_token; user = res.user;
+  sessionStorage.setItem("tk_token", token); sessionStorage.setItem("tk_user", JSON.stringify(user));
+  show();
+}
+function show() {
+  if (!token) return;
+  $("auth").hidden = true; $("app").hidden = false; $("who").textContent = user.email;
+  JSON.parse(sessionStorage.getItem("tk_ids") || "[]").forEach(id => watch(id, true));
+}
+function remember(id) {
+  const ids = JSON.parse(sessionStorage.getItem("tk_ids") || "[]"); ids.push(id);
+  sessionStorage.setItem("tk_ids", JSON.stringify(ids));
+}
+
+function card(id) {
+  if (cards[id]) return cards[id];
+  if ($("tasks").querySelector("p")) $("tasks").innerHTML = "";
+  const el = document.createElement("div"); el.className = "card";
+  el.innerHTML = `<div class="row" style="justify-content:space-between"><b>Task ${id.slice(0, 8)}</b><span class="st">pending</span></div>
+    <div class="bar"><i></i></div><div class="mute pct">0%</div>`;
+  $("tasks").prepend(el); return (cards[id] = el);
+}
+function update(id, m) {
+  const el = card(id), st = el.querySelector(".st");
+  st.textContent = m.status; st.className = "st " + m.status;
+  el.querySelector("i").style.width = m.progress + "%";
+  el.querySelector(".pct").textContent = m.progress + "%";
+  el.querySelector(".bar").className = "bar " + (m.status === "completed" ? "done" : m.status === "failed" ? "fail" : "");
+}
+
+function watch(id, existing) {
+  card(id);
+  if (!existing) { remember(id); note("Task " + id.slice(0, 8) + " created"); }
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/tasks/api/v1/ws/tasks/" + id + "?token=" + token);
+  let last = -1;
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data); update(id, m);
+    if (m.progress >= last + 25 || m.status === "completed" || m.status === "failed") { last = m.progress; note("Task " + id.slice(0, 8) + ": " + m.status + " " + m.progress + "%"); }
+    if (m.status === "completed" || m.status === "failed") ws.close();
+  };
+  ws.onerror = async () => {
+    try { update(id, await api("/tasks/" + id)); } catch (e) { note("Task " + id.slice(0, 8) + ": could not connect"); }
+  };
+}
+
+$("start").onclick = async () => {
+  try { const r = await post("/tasks", {}); watch(r.task_id); say(""); } catch (e) { say(e.message, "err"); }
+};
+$("demo").onclick = async () => {
+  say("Creating a throwaway account (the server may be waking up)...");
+  const id = Math.random().toString(36).slice(2, 10);
+  try { setAuth(await post("/auth/register", { email: "demo" + id + "@example.com", password: "demo-pass-" + id })); say(""); }
+  catch (e) { say(e.message, "err"); }
+};
+$("login").onclick = async () => { try { setAuth(await post("/auth/login", { email: $("email").value.trim(), password: $("pass").value })); say(""); } catch (e) { say(e.message, "err"); } };
+$("signup").onclick = async () => { try { setAuth(await post("/auth/register", { email: $("email").value.trim(), password: $("pass").value })); say(""); } catch (e) { say(e.message, "err"); } };
+$("logout").onclick = () => { sessionStorage.clear(); location.reload(); };
+show();
+</script>
+</body>
+</html>
