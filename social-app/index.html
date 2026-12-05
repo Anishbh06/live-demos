@@ -7,6 +7,7 @@
 <style>
   :root{--bg:#0f1318;--card:#171d25;--line:#273140;--text:#e6ebf1;--mute:#93a0b1;--acc:#5aa9ff;--ok:#4cc38a;--bad:#ff7a7a}
   *{box-sizing:border-box}
+  body{background-image:radial-gradient(900px 380px at 50% -120px,rgba(90,169,255,.14),transparent 70%);background-repeat:no-repeat}
   body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
   main{max-width:760px;margin:0 auto;padding:28px 18px 64px}
   header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
@@ -29,6 +30,23 @@
   .post h3{margin:0 0 2px;font-size:1.05rem}
   .post p{margin:4px 0 10px;white-space:pre-wrap}
   .badge{font-size:.75rem;border:1px solid var(--ok);color:var(--ok);border-radius:99px;padding:1px 8px;margin-left:8px}
+  header{padding:4px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  header h1{display:flex;align-items:center;gap:10px;font-size:1.35rem;letter-spacing:-.01em}
+  header h1:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+  header a{border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin-left:8px;color:var(--mute);transition:.15s}
+  header a:hover{color:var(--text);border-color:var(--acc)}
+  .lead{font-size:1.02rem;color:var(--mute);max-width:60ch;margin:0 0 16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .chips span{font-size:.78rem;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 11px}
+  .card{transition:border-color .15s,transform .15s}
+  .card:hover{border-color:#34455a}
+  .who{display:inline-flex;align-items:center;gap:10px}
+  .av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#07121f;background:linear-gradient(135deg,#5aa9ff,#4cc38a);flex:none}
+  button:not(:disabled):active{transform:translateY(1px)}
+  .post .head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+  .post .head h3{margin:0}
+  .post.mine{border-left:3px solid var(--ok)}
+  .empty{text-align:center;padding:34px 10px;border:1px dashed var(--line);border-radius:12px}
   #msg{min-height:1.5em;font-size:.9rem;margin:0 0 12px}
   #msg.err{color:var(--bad)} #msg.ok{color:var(--ok)}
 </style>
@@ -39,7 +57,8 @@
     <h1>Social media API</h1>
     <div><a href="/social/docs">Swagger UI</a><a href="https://github.com/Anishbh06/fastapi-social-backend">Code</a><a href="/">All projects</a></div>
   </header>
-  <p class="mute">A small front end over the real API: FastAPI, PostgreSQL, JWT auth. You can only edit or delete your own posts, and the server enforces that, not this page.</p>
+  <p class="lead">Sign in, publish, and try to edit someone else's post. The server refuses it, not this page.</p>
+  <div class="chips"><span>FastAPI</span><span>PostgreSQL</span><span>JWT auth</span><span>ownership rules</span></div>
   <div id="msg"></div>
 
   <section class="card" id="auth">
@@ -55,7 +74,7 @@
   <section id="app" hidden>
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <span>Signed in as <b id="who"></b></span><button class="ghost" id="logout">Log out</button>
+        <span class="who"><span class="av" id="av"></span><span>Signed in as <b id="who"></b></span></span><button class="ghost" id="logout">Log out</button>
       </div>
       <input id="title" placeholder="Post title">
       <textarea id="content" placeholder="What's on your mind?"></textarea>
@@ -95,17 +114,18 @@ async function signIn(email, password) {
 }
 async function start() {
   try { me = await api("/auth/me"); } catch (e) { token = null; sessionStorage.removeItem("soc_token"); return; }
-  $("auth").hidden = true; $("app").hidden = false; $("who").textContent = me.email;
+  $("auth").hidden = true; $("app").hidden = false; $("who").textContent = me.email; $("av").textContent = me.email[0].toUpperCase();
   await load();
 }
 async function load() {
   const posts = await api(tab === "me" ? "/posts/me?limit=50" : "/posts/?limit=50");
-  $("feed").innerHTML = posts.length ? "" : '<p class="mute">No posts yet. Publish the first one.</p>';
+  $("feed").innerHTML = posts.length ? "" : '<div class="empty mute">Nothing here yet.<br>Publish the first post above.</div>';
   for (const p of posts) {
     const mine = p.owner_id === me.id, el = document.createElement("div");
-    el.className = "card post";
-    el.innerHTML = `<h3>${esc(p.title)}${mine ? '<span class="badge">yours</span>' : ""}</h3>
-      <div class="mute">${mine ? "you" : "another user"} - ${new Date(p.created_at).toLocaleString()}</div><p>${esc(p.content)}</p>
+    el.className = "card post" + (mine ? " mine" : "");
+    el.innerHTML = `<div class="head"><span class="av">${mine ? me.email[0].toUpperCase() : "?"}</span>
+      <div><h3>${esc(p.title)}${mine ? '<span class="badge">yours</span>' : ""}</h3>
+      <div class="mute">${mine ? "you" : "another user"} &middot; ${new Date(p.created_at).toLocaleString()}</div></div></div><p>${esc(p.content)}</p>
       <div class="row"><button class="ghost" data-a="edit">Edit</button><button class="del" data-a="del">Delete</button>
       ${mine ? "" : '<span class="mute">not yours: try it, the API will refuse</span>'}</div>`;
     el.querySelector('[data-a="del"]').onclick = async () => {

@@ -7,6 +7,10 @@
 <style>
   :root{--bg:#0f1318;--card:#171d25;--line:#273140;--text:#e6ebf1;--mute:#93a0b1;--acc:#5aa9ff;--ok:#4cc38a;--bad:#ff7a7a}
   *{box-sizing:border-box}
+  body{background-image:radial-gradient(900px 380px at 50% -120px,rgba(90,169,255,.14),transparent 70%);background-repeat:no-repeat}
+  .card{transition:border-color .15s}.card:hover{border-color:#34455a}
+  h1{font-size:2rem;letter-spacing:-.02em}
+  button:hover:not(:disabled){filter:brightness(1.1)}
   body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
   main{max-width:860px;margin:0 auto;padding:40px 18px 64px}
   h1{font-size:1.7rem;margin:0 0 6px}
