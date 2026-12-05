@@ -3,123 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Task and notification engine - live console</title>
+<title>Task Engine · live console</title>
 <style>
-  :root{--bg:#07090b;--panel:#0e1215;--line:#1c2429;--text:#cfe3d6;--mute:#6b7f74;--g:#3ddc84;--a:#ffb020;--r:#ff5c5c;--b:#4cc9f0}
+  :root{--bg:#06080a;--panel:#0c1013;--panel2:#10161a;--line:#1b242a;--text:#d7e6dd;--mute:#71857a;--soft:#4b5b53;
+    --g:#3ddc84;--gbg:rgba(61,220,132,.1);--a:#ffb020;--r:#ff5c5c;--b:#4cc9f0;--bbg:rgba(76,201,240,.1);--v:#a78bfa;--r6:14px}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 ui-monospace,"Cascadia Code",Consolas,monospace;
-    background-image:linear-gradient(rgba(61,220,132,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(61,220,132,.035) 1px,transparent 1px);background-size:32px 32px}
-  .bar-top{border-bottom:1px solid var(--line);background:rgba(7,9,11,.9)}
-  .bar-top div{max-width:1040px;margin:0 auto;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.04em}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:p 1.6s infinite}
-  @keyframes p{50%{opacity:.35}}
-  .bar-top a{color:var(--mute);text-decoration:none;font-size:.82rem;margin-left:16px}
-  .bar-top a:hover{color:var(--g)}
-  main{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
-  h1{font-size:1.15rem;margin:0 0 4px;font-weight:700}
-  h1 b{color:var(--g)}
-  .mute{color:var(--mute)}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
-  input,button{font:inherit;border-radius:4px;border:1px solid var(--line);background:#0a0d10;color:var(--text);padding:8px 12px}
-  input{width:100%;margin:0 0 8px}
-  input:focus{outline:1px solid var(--g)}
-  button{cursor:pointer;background:var(--g);color:#04130a;border:0;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.8rem}
-  button:hover{filter:brightness(1.1)} button:disabled{opacity:.5}
-  button.ghost{background:transparent;border:1px solid var(--line);color:var(--mute)}
-  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .sp{flex:1}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
-  .stat b{display:block;font-size:1.7rem;line-height:1.1}
+  [hidden]{display:none!important}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font:14.5px/1.55 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(900px 500px at 85% -10%,rgba(61,220,132,.08),transparent 60%),radial-gradient(700px 400px at -10% 20%,rgba(76,201,240,.06),transparent 60%)}
+  .mono{font-family:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace}
+  a{color:inherit}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:650;background:var(--g);color:#03110a;transition:transform .08s,filter .15s}
+  button:hover{filter:brightness(1.1)} button:active{transform:scale(.97)} button:disabled{opacity:.45;cursor:default;transform:none}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:600}
+  button.ghost:hover{border-color:#2a3a33;color:var(--text);filter:none}
+  input{width:100%;font:inherit;color:var(--text);background:#080b0d;border:1px solid var(--line);border-radius:10px;padding:11px 13px;outline:none;margin-bottom:10px}
+  input:focus{border-color:var(--g);box-shadow:0 0 0 4px var(--gbg)}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r6)}
+  .mute{color:var(--mute)} .small{font-size:.82rem}
+
+  .top{position:sticky;top:0;z-index:20;background:rgba(6,8,10,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+  .logo{width:30px;height:30px;border-radius:9px;background:#0f1a14;border:1px solid #1f3a2c;display:grid;place-items:center;color:var(--g);font-size:.9rem}
+  .pill{font-size:.72rem;font-weight:700;color:var(--g);background:var(--gbg);border-radius:999px;padding:3px 9px;display:inline-flex;align-items:center;gap:6px}
+  .pill i{width:6px;height:6px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .top nav{margin-left:auto;display:flex;gap:4px}
+  .top nav a{font-size:.86rem;color:var(--mute);text-decoration:none;padding:7px 12px;border-radius:999px;white-space:nowrap}
+  .top nav a:hover{background:var(--panel2);color:var(--text)}
+
+  .land{max-width:1080px;margin:0 auto;padding:64px 20px 80px;display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+  .eyebrow{display:inline-block;font-size:.78rem;font-weight:700;color:var(--g);background:var(--gbg);border:1px solid #1f3a2c;border-radius:999px;padding:5px 12px;margin-bottom:18px}
+  .land h1{font-size:3rem;line-height:1.06;letter-spacing:-.04em;margin:0 0 16px;color:#f1f7f3}
+  .land h1 em{font-style:normal;background:linear-gradient(135deg,var(--g),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:1.08rem;color:var(--mute);margin:0 0 26px;max-width:520px}
+  .feats{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:540px}
+  .feat{display:flex;gap:10px;align-items:flex-start;font-size:.88rem}
+  .feat b{display:block;font-size:.92rem;color:var(--text)}
+  .feat .ic{width:32px;height:32px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+  .login{padding:28px}
+  .login h2{margin:0 0 4px;font-size:1.25rem;letter-spacing:-.02em}
+  .login .demo{width:100%;padding:13px;font-size:1rem;margin:18px 0 6px}
+  .or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:.78rem;margin:16px 0}
+  .or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+  .row{display:flex;gap:8px} .row button{flex:1}
+  .preview{margin-top:18px;padding:12px;border-radius:12px;background:#080b0d;border:1px solid var(--line);font-size:.76rem}
+  .pv{display:flex;align-items:center;gap:10px;margin:6px 0}
+  .pv em{font-style:normal;width:52px;color:var(--mute)}
+  .pv .tr{flex:1;height:6px;background:#141c20;border-radius:3px;overflow:hidden}
+  .pv .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--g));animation:fill 4s ease-in-out infinite alternate}
+  .pv:nth-child(2) .tr i{animation-duration:5.4s}.pv:nth-child(3) .tr i{animation-duration:3.1s}
+  @keyframes fill{from{width:6%}to{width:100%}}
+
+  .app{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+  .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .bar h1{margin:0;font-size:1.35rem;letter-spacing:-.02em}
+  .op{font-size:.82rem;color:var(--mute);margin-left:4px}
+  .op b{color:var(--text);font-weight:600}
+  .bar .sp{flex:1}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;gap:12px;margin-bottom:16px}
+  .stat{padding:14px 16px}
+  .stat b{display:block;font-size:1.9rem;line-height:1.1;letter-spacing:-.03em}
   .stat span{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
-  .stat.g b{color:var(--g)} .stat.a b{color:var(--a)} .stat.r b{color:var(--r)}
-  .layout{display:grid;grid-template-columns:1fr 340px;gap:14px}
-  @media(max-width:860px){.layout{grid-template-columns:1fr}}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;align-content:start}
-  .tile{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;gap:12px;align-items:center}
-  .tile.running{border-color:#1f4a37}
-  .tile.completed{border-color:#245c3c}
+  .stat.a b{color:var(--a)} .stat.g b{color:var(--g)} .stat.r b{color:var(--r)}
+  .chart{padding:12px 14px;display:flex;flex-direction:column}
+  .chart .h{display:flex;justify-content:space-between;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+  .chart canvas{width:100%;height:54px;margin-top:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+  .head{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin:0 0 10px;display:flex;justify-content:space-between}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;align-content:start}
+  .tile{padding:14px;display:flex;gap:14px;align-items:center;animation:in .25s ease}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .tile.running{border-color:#1d3e4a;box-shadow:0 0 0 1px rgba(76,201,240,.06),0 0 24px rgba(76,201,240,.06)}
+  .tile.completed{border-color:#1f4a35}
   .tile.failed{border-color:#5c2424}
-  .ring{width:56px;height:56px;flex:none;position:relative}
+  .ring{width:58px;height:58px;flex:none;position:relative}
   .ring svg{transform:rotate(-90deg)}
   .ring circle{fill:none;stroke-width:5}
-  .ring .bg{stroke:#1a2227}
+  .ring .bg{stroke:#172025}
   .ring .fg{stroke:var(--b);stroke-linecap:round;transition:stroke-dashoffset .4s,stroke .3s}
   .tile.completed .fg{stroke:var(--g)} .tile.failed .fg{stroke:var(--r)}
-  .ring em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.78rem;font-weight:700}
-  .tile b{display:block}
-  .st{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
-  .tile.running .st{color:var(--b)} .tile.completed .st{color:var(--g)} .tile.failed .st{color:var(--r)}
-  .term{height:420px;overflow:auto;font-size:.8rem;background:#05070a}
-  .term div{padding:2px 0;white-space:pre-wrap}
-  .term .t{color:var(--mute)} .term .ok{color:var(--g)} .term .er{color:var(--r)}
-  .head{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin:0 0 8px}
-  #msg{min-height:1.4em;font-size:.85rem;margin:8px 0;color:var(--a)}
-  .empty{border:1px dashed var(--line);border-radius:6px;padding:30px;text-align:center;color:var(--mute);grid-column:1/-1}
+  .ring em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:.8rem;font-weight:700}
+  .tile b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:.92rem}
+  .st{display:inline-block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;border-radius:999px;padding:2px 8px;margin-top:3px;color:var(--mute);background:#141c20}
+  .tile.running .st{color:var(--b);background:var(--bbg)} .tile.completed .st{color:var(--g);background:var(--gbg)} .tile.failed .st{color:var(--r);background:rgba(255,92,92,.1)}
+  .dur{display:block;font-size:.74rem;color:var(--soft);margin-top:3px}
+  .term{height:460px;overflow:auto;padding:12px;font:12.5px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;background:#05070a}
+  .ev{display:grid;grid-template-columns:64px 38px 1fr;gap:8px;padding:3px 0;animation:in .2s ease}
+  .ev .t{color:var(--soft)}
+  .tag{font-size:10px;font-weight:700;border-radius:4px;text-align:center;align-self:start;margin-top:2px}
+  .tag.WS{color:var(--b);background:var(--bbg)} .tag.API{color:var(--v);background:rgba(167,139,250,.12)}
+  .ev.ok .m{color:var(--g)} .ev.er .m{color:var(--r)}
+  .empty{border:1px dashed var(--line);border-radius:var(--r6);padding:40px 20px;text-align:center;color:var(--mute);grid-column:1/-1}
+  .empty .big{font-size:2rem;margin-bottom:4px}
+  .how{margin-top:16px;padding:16px 18px;font-size:.85rem;color:var(--mute)}
+  .how b{color:var(--text)}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+  .flow span{background:#080b0d;border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--text)}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);opacity:0;transition:.22s;background:#1a2228;color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 18px;font-size:.88rem;max-width:92vw;z-index:50;pointer-events:none}
+  #toast.show{opacity:1;transform:translate(-50%,0)} #toast.err{background:#3a1416;border-color:#5c2424}
+
+  @media (max-width:980px){.stats{grid-template-columns:repeat(4,1fr)}.chart{grid-column:1/-1}.layout{grid-template-columns:minmax(0,1fr)}.term{height:300px}}
+  @media (max-width:820px){
+    .land{grid-template-columns:minmax(0,1fr);gap:32px;padding:36px 16px 60px}.land h1{font-size:2.2rem}.feats{grid-template-columns:1fr}
+    .app{padding:16px 12px 80px}.stats{grid-template-columns:repeat(2,1fr)}
+    .top .in{padding:10px 12px;gap:8px}.top nav a{padding:6px 8px}.top nav a.hide-sm{display:none}
+    .bar h1{width:100%}
+  }
 </style>
 </head>
 <body>
-<div class="bar-top"><div>
-  <span class="brand"><span class="dot"></span>TASK ENGINE // LIVE</span>
-  <span><a href="/tasks/docs">swagger</a><a href="https://github.com/Anishbh06/distributed-task-notification-engine">source</a><a href="/">all projects</a></span>
-</div></div>
-<main>
-  <h1>Background jobs, <b>streamed live</b></h1>
-  <div class="mute">FastAPI &middot; async SQLAlchemy &middot; WebSocket &middot; PostgreSQL. Start a job, watch it report progress.</div>
-  <div id="msg"></div>
+<header class="top"><div class="in">
+  <a class="brand" href="./"><span class="logo mono">&gt;_</span>Task Engine</a>
+  <span class="pill"><i></i>live</span>
+  <nav><a href="/tasks/docs">Swagger</a><a class="hide-sm" href="https://github.com/Anishbh06/distributed-task-notification-engine">Source</a><a href="/">All projects</a></nav>
+</div></header>
 
-  <section class="panel" id="auth" style="max-width:420px">
-    <button id="demo" style="width:100%;margin-bottom:12px">Start with a demo account</button>
-    <div class="mute" style="margin-bottom:8px">or sign in</div>
-    <input id="email" type="email" placeholder="email">
-    <input id="pass" type="password" placeholder="password">
-    <div class="row"><button id="login">Log in</button><button class="ghost" id="signup">Sign up</button></div>
-  </section>
+<section class="land" id="auth">
+  <div>
+    <span class="eyebrow mono">FastAPI · WebSocket · PostgreSQL</span>
+    <h1>Background jobs, <em>streamed live</em>.</h1>
+    <p class="lead">Start a job and watch its progress arrive over a WebSocket, tick by tick. Fire five at once and see them run side by side.</p>
+    <div class="feats">
+      <div class="feat"><span class="ic">⚡</span><div><b>WebSocket progress</b><span class="mute">JWT-authenticated stream per job</span></div></div>
+      <div class="feat"><span class="ic">🧵</span><div><b>Background workers</b><span class="mute">Celery + Redis in the full setup</span></div></div>
+      <div class="feat"><span class="ic">🐘</span><div><b>Async SQLAlchemy</b><span class="mute">Job state persisted in PostgreSQL</span></div></div>
+      <div class="feat"><span class="ic">🔐</span><div><b>JWT auth</b><span class="mute">Each user sees only their own jobs</span></div></div>
+    </div>
+  </div>
+  <div class="card login">
+    <h2>Open the console</h2>
+    <div class="mute small">No signup needed. A throwaway account is created for you.</div>
+    <button class="demo" id="demo">Start with a demo account</button>
+    <div class="mute small" id="wake" style="text-align:center;min-height:1.2em"></div>
+    <div class="or">or use your own account</div>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="row"><button class="ghost" id="login">Log in</button><button class="ghost" id="signup">Sign up</button></div>
+    <div class="preview mono">
+      <div class="pv"><em>job-01</em><div class="tr"><i></i></div></div>
+      <div class="pv"><em>job-02</em><div class="tr"><i></i></div></div>
+      <div class="pv"><em>job-03</em><div class="tr"><i></i></div></div>
+    </div>
+  </div>
+</section>
 
-  <section id="app" hidden>
-    <div class="row">
-      <span class="mute">operator: <b style="color:var(--text)" id="who"></b></span><span class="sp"></span>
-      <button id="start">+ Start job</button><button id="burst" class="ghost">Start 5</button><button class="ghost" id="logout">Log out</button>
+<section class="app" id="app" hidden>
+  <div class="bar">
+    <h1>Job console</h1><span class="op">operator <b id="who"></b></span><span class="sp"></span>
+    <button id="start">+ Start job</button><button class="ghost" id="burst">Start 5</button><button class="ghost" id="logout">Log out</button>
+  </div>
+  <div class="stats">
+    <div class="card stat"><b id="n-all">0</b><span>total</span></div>
+    <div class="card stat a"><b id="n-run">0</b><span>running</span></div>
+    <div class="card stat g"><b id="n-done">0</b><span>completed</span></div>
+    <div class="card stat r"><b id="n-fail">0</b><span>failed</span></div>
+    <div class="card chart"><div class="h"><span>WebSocket messages / sec</span><span class="mono" id="rate">0</span></div><canvas id="cv"></canvas></div>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="head"><span>Jobs</span></div>
+      <div class="tiles" id="tasks"><div class="empty"><div class="big">⏱️</div>No jobs yet. Press <b>+ Start job</b>.</div></div>
+      <div class="card how"><b>How it works</b><div class="flow"><span>POST /tasks</span>→<span>worker runs job</span>→<span>progress saved</span>→<span>WS /ws/tasks/{id}</span>→<span>this page</span></div>
+        <div style="margin-top:8px">On this free host the worker runs inside the API process. The repo also ships the full Celery + Redis setup with Docker Compose.</div></div>
     </div>
-    <div class="stats">
-      <div class="stat"><b id="n-all">0</b><span>total</span></div>
-      <div class="stat a"><b id="n-run">0</b><span>running</span></div>
-      <div class="stat g"><b id="n-done">0</b><span>completed</span></div>
-      <div class="stat r"><b id="n-fail">0</b><span>failed</span></div>
+    <div>
+      <div class="head"><span>Event stream</span><span class="mono" id="evn">0 events</span></div>
+      <div class="card term" id="log"><div class="mute">waiting for events…</div></div>
     </div>
-    <div class="layout">
-      <div><div class="head">Jobs</div><div class="tiles" id="tasks"><div class="empty">No jobs yet. Press START JOB.</div></div></div>
-      <div><div class="head">Event stream</div><div class="panel term" id="log"><div class="t">waiting for events...</div></div></div>
-    </div>
-  </section>
-</main>
+  </div>
+</section>
+<div id="toast"></div>
+
 <script>
 const $ = id => document.getElementById(id);
 const B = "/tasks/api/v1";
 let token = sessionStorage.getItem("tk_token"), user = JSON.parse(sessionStorage.getItem("tk_user") || "null");
-const cards = {}, names = {}, C = 2 * Math.PI * 24;
+const cards = {}, names = {}, started = JSON.parse(sessionStorage.getItem("tk_started") || "{}"), C = 2 * Math.PI * 25;
 const nameOf = id => names[id] || (names[id] = "job-" + String(Object.keys(names).length + 1).padStart(2, "0"));
 
-const say = (t) => { $("msg").textContent = t || ""; };
+let tt;
+const toast = (t, err) => { const e = $("toast"); e.textContent = t; e.className = "show" + (err ? " err" : ""); clearTimeout(tt); tt = setTimeout(() => e.className = "", 3600); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let nEv = 0, cleared = false;
+function note(tag, text, cls) {
+  const box = $("log"); if (!cleared) { box.innerHTML = ""; cleared = true; }
+  const d = document.createElement("div"); d.className = "ev" + (cls ? " " + cls : "");
+  d.innerHTML = `<span class="t">${new Date().toLocaleTimeString([], { hour12: false })}</span><span class="tag ${tag}">${tag}</span><span class="m">${esc(text)}</span>`;
+  box.prepend(d); while (box.children.length > 200) box.lastChild.remove();
+  $("evn").textContent = ++nEv + " events";
+}
 async function api(path, opts = {}) {
   opts.headers = Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {});
+  const t0 = performance.now(), method = (opts.method || "GET").toUpperCase();
   const r = await fetch(B + path, opts);
   const body = await r.json().catch(() => ({}));
+  if (token) note("API", `${method} ${path} → ${r.status} (${Math.round(performance.now() - t0)} ms)`, r.ok ? "" : "er");
   if (r.status === 401 && token) { sessionStorage.clear(); location.reload(); return new Promise(() => {}); }
   if (!r.ok) throw new Error(JSON.stringify(body.detail || body).slice(0, 200) + " (HTTP " + r.status + ")");
   return body;
 }
 const post = (p, d) => api(p, { method: "POST", body: JSON.stringify(d) });
-let logCleared = false;
-const note = (text, cls) => {
-  const d = document.createElement("div");
-  d.innerHTML = '<span class="t">' + new Date().toLocaleTimeString() + "</span> " + text.replace(/</g, "&lt;");
-  if (cls) d.className = cls;
-  if (!logCleared) { $("log").innerHTML = ""; logCleared = true; }
-  $("log").prepend(d);
-};
 
 function setAuth(res) {
   token = res.access_token; user = res.user;
@@ -130,18 +216,19 @@ function show() {
   if (!token) return;
   $("auth").hidden = true; $("app").hidden = false; $("who").textContent = user.email;
   JSON.parse(sessionStorage.getItem("tk_ids") || "[]").forEach(id => watch(id, true));
+  sizeCanvas(); draw();
 }
 function remember(id) {
+  started[id] = started[id] || Date.now(); sessionStorage.setItem("tk_started", JSON.stringify(started));
   const ids = JSON.parse(sessionStorage.getItem("tk_ids") || "[]"); ids.push(id);
   sessionStorage.setItem("tk_ids", JSON.stringify(ids));
 }
-
 function card(id) {
   if (cards[id]) return cards[id];
   if ($("tasks").querySelector(".empty")) $("tasks").innerHTML = "";
-  const el = document.createElement("div"); el.className = "tile";
-  el.innerHTML = `<div class="ring"><svg width="56" height="56"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" cx="28" cy="28" r="24" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><em>0%</em></div>
-    <div><b>${nameOf(id)}</b><span class="st">pending</span></div>`;
+  const el = document.createElement("div"); el.className = "card tile";
+  el.innerHTML = `<div class="ring"><svg width="58" height="58"><circle class="bg" cx="29" cy="29" r="25"/><circle class="fg" cx="29" cy="29" r="25" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><em>0%</em></div>
+    <div><b>${nameOf(id)}</b><span class="st">pending</span><span class="dur"></span></div>`;
   $("tasks").prepend(el); cards[id] = el; counts(); return el;
 }
 function counts() {
@@ -151,43 +238,65 @@ function counts() {
   $("n-fail").textContent = st.filter(x => x === "failed").length;
   $("n-run").textContent = st.filter(x => x !== "completed" && x !== "failed").length;
 }
+const fmt = ms => { const s = Math.round(ms / 1000); return s < 60 ? s + "s" : Math.floor(s / 60) + "m " + (s % 60) + "s"; };
 function update(id, m) {
   m.status = String(m.status || "").toLowerCase();
-  const el = card(id);
+  const el = card(id), fin = m.status === "completed" || m.status === "failed";
   el.querySelector(".st").textContent = m.status;
-  el.className = "tile " + (m.status === "completed" || m.status === "failed" || m.status === "running" ? m.status : "");
-  el.querySelector(".fg").style.strokeDashoffset = C * (1 - m.progress / 100);
-  el.querySelector("em").textContent = m.progress + "%";
+  el.className = "card tile " + (fin || m.status === "running" ? m.status : "");
+  el.querySelector(".fg").style.strokeDashoffset = C * (1 - (m.progress || 0) / 100);
+  el.querySelector("em").textContent = (m.progress || 0) + "%";
+  if (fin && !el.dataset.done) { el.dataset.done = 1; if (started[id] && !started["end_" + id]) { started["end_" + id] = Date.now(); sessionStorage.setItem("tk_started", JSON.stringify(started)); } }
+  el.querySelector(".dur").textContent = !started[id] ? "" : fin ? "took " + fmt((started["end_" + id] || Date.now()) - started[id]) : "running " + fmt(Date.now() - started[id]);
   counts();
 }
-
+const ticks = [];
 function watch(id, existing) {
   card(id);
-  if (!existing) { remember(id); note(nameOf(id) + " queued"); }
+  if (!existing) { remember(id); note("API", nameOf(id) + " queued"); }
   const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/tasks/api/v1/ws/tasks/" + id + "?token=" + token);
   let last = -1;
+  ws.onopen = () => note("WS", nameOf(id) + " stream opened");
   ws.onmessage = ev => {
-    const m = JSON.parse(ev.data); update(id, m); // update() lowercases status
+    ticks.push(Date.now());
+    const m = JSON.parse(ev.data); update(id, m);
     const fin = m.status === "completed" || m.status === "failed";
-    if (m.progress >= last + 10 || fin) { last = m.progress; note(nameOf(id) + " " + m.status + " " + m.progress + "%", fin ? (m.status === "completed" ? "ok" : "er") : ""); }
+    if (m.progress >= last + 10 || fin) { last = m.progress; note("WS", nameOf(id) + " " + m.status + " " + m.progress + "%", fin ? (m.status === "completed" ? "ok" : "er") : ""); }
     if (fin) ws.close();
   };
   ws.onerror = async () => {
-    try { update(id, await api("/tasks/" + id)); } catch (e) { update(id, { status: "failed", progress: 0 }); note(nameOf(id) + " no longer available", "er"); }
+    try { update(id, await api("/tasks/" + id)); } catch (e) { update(id, { status: "failed", progress: 0 }); note("API", nameOf(id) + " no longer available", "er"); }
   };
 }
 
+// messages/sec chart (last 60 s)
+const cv = $("cv"), cx = cv.getContext("2d"); let W = 0, H = 0;
+function sizeCanvas() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+function draw() {
+  const now = Date.now(); while (ticks.length && ticks[0] < now - 61000) ticks.shift();
+  const bins = new Array(60).fill(0); for (const t of ticks) { const i = 59 - Math.floor((now - t) / 1000); if (i >= 0 && i < 60) bins[i]++; }
+  $("rate").textContent = bins[58] + "/s";
+  const max = Math.max(4, ...bins); cx.clearRect(0, 0, W, H);
+  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(61,220,132,.35)"); g.addColorStop(1, "rgba(61,220,132,0)");
+  cx.beginPath(); bins.forEach((v, i) => { const x = i / 59 * W, y = H - 2 - v / max * (H - 6); i ? cx.lineTo(x, y) : cx.moveTo(x, y); });
+  cx.strokeStyle = "#3ddc84"; cx.lineWidth = 1.6; cx.stroke(); cx.lineTo(W, H); cx.lineTo(0, H); cx.closePath(); cx.fillStyle = g; cx.fill();
+}
+setInterval(() => { if (!$("app").hidden) { draw(); for (const id in cards) { const st = cards[id].querySelector(".st").textContent; if (st !== "completed" && st !== "failed" && started[id]) cards[id].querySelector(".dur").textContent = "running " + fmt(Date.now() - started[id]); } } }, 1000);
+addEventListener("resize", () => { if (!$("app").hidden) { sizeCanvas(); draw(); } });
+
 const startOne = async () => { const r = await post("/tasks", {}); watch(r.task_id); };
-$("start").onclick = async () => { try { await startOne(); say(""); } catch (e) { say(e.message); } };
-$("burst").onclick = async () => { try { for (let i = 0; i < 5; i++) await startOne(); say(""); } catch (e) { say(e.message); } };
+$("start").onclick = async () => { try { await startOne(); } catch (e) { toast(e.message, true); } };
+$("burst").onclick = async () => { $("burst").disabled = true; try { for (let i = 0; i < 5; i++) await startOne(); } catch (e) { toast(e.message, true); } $("burst").disabled = false; };
 $("demo").onclick = async () => {
-  say("creating throwaway account (server may be waking)...");
+  const btn = $("demo"); btn.disabled = true; btn.textContent = "Setting up…";
+  const slow = setTimeout(() => $("wake").textContent = "The free server is waking up. This can take up to a minute.", 4000);
   const id = Math.random().toString(36).slice(2, 10);
-  try { setAuth(await post("/auth/register", { email: "demo" + id + "@example.com", password: "demo-pass-" + id })); say(""); }
-  catch (e) { say(e.message); }
+  try { setAuth(await post("/auth/register", { email: "demo" + id + "@example.com", password: "demo-pass-" + id })); }
+  catch (e) { toast(e.message, true); }
+  clearTimeout(slow); $("wake").textContent = ""; btn.disabled = false; btn.textContent = "Start with a demo account";
 };
-$("login").onclick = async () => { try { setAuth(await post("/auth/login", { email: $("email").value.trim(), password: $("pass").value })); say(""); } catch (e) { say(e.message); } };
-$("signup").onclick = async () => { try { setAuth(await post("/auth/register", { email: $("email").value.trim(), password: $("pass").value })); say(""); } catch (e) { say(e.message); } };
+$("login").onclick = async () => { try { setAuth(await post("/auth/login", { email: $("email").value.trim(), password: $("pass").value })); } catch (e) { toast(e.message, true); } };
+$("signup").onclick = async () => { try { setAuth(await post("/auth/register", { email: $("email").value.trim(), password: $("pass").value })); } catch (e) { toast(e.message, true); } };
 $("logout").onclick = () => { sessionStorage.clear(); location.reload(); };
 show();
 </script>
