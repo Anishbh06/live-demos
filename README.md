@@ -8,6 +8,17 @@ One small container that runs three of my backend projects behind a single URL, 
 | `/documents/docs` | [document-intelligence-api](https://github.com/Anishbh06/document-intelligence-api) |
 | `/tasks/docs` | [distributed-task-notification-engine](https://github.com/Anishbh06/distributed-task-notification-engine) |
 
+## Screenshots
+
+**Social API**: posts feed with JWT auth (`/social-app/`)
+![Social API](screenshots/social.png)
+
+**Document Intelligence**: ask a PDF a question, answer cites its sources (`/documents-app/`)
+![Document Intelligence](screenshots/documents.png)
+
+**Task Engine**: five background jobs streaming progress over WebSocket (`/tasks-app/`)
+![Task Engine](screenshots/tasks.png)
+
 ## How it works
 
 - The Dockerfile clones each project and installs it in its own virtualenv, because their pinned dependency versions differ.

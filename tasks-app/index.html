@@ -152,6 +152,7 @@ function counts() {
   $("n-run").textContent = st.filter(x => x !== "completed" && x !== "failed").length;
 }
 function update(id, m) {
+  m.status = String(m.status || "").toLowerCase();
   const el = card(id);
   el.querySelector(".st").textContent = m.status;
   el.className = "tile " + (m.status === "completed" || m.status === "failed" || m.status === "running" ? m.status : "");
@@ -166,7 +167,7 @@ function watch(id, existing) {
   const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/tasks/api/v1/ws/tasks/" + id + "?token=" + token);
   let last = -1;
   ws.onmessage = ev => {
-    const m = JSON.parse(ev.data); update(id, m);
+    const m = JSON.parse(ev.data); update(id, m); // update() lowercases status
     const fin = m.status === "completed" || m.status === "failed";
     if (m.progress >= last + 10 || fin) { last = m.progress; note(nameOf(id) + " " + m.status + " " + m.progress + "%", fin ? (m.status === "completed" ? "ok" : "er") : ""); }
     if (fin) ws.close();
